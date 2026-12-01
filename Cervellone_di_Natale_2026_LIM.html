@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cervellone di Natale 2026</title>
+<style>
+:root{--green:#173b32;--gold:#f8d77a;--red:#b83b36;--blue:#2865a8}
+*{box-sizing:border-box}body{margin:0;background:#102820;color:#18251f;font-family:Arial,sans-serif}
+header{background:var(--green);color:white;text-align:center;padding:18px 12px;border-bottom:5px solid var(--gold)}
+h1{margin:0;color:var(--gold);font-size:clamp(25px,4vw,42px)}header p{margin:8px 0 0}
+main{max-width:1100px;margin:18px auto;padding:0 14px}
+.panel{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #0004}
+button,input{font:inherit}button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;background:var(--green);color:white}
+button:disabled{opacity:.4;cursor:not-allowed}.gold{background:#d39b22;color:#17231d}.secondary{background:#e8eee9;color:#18382d}
+input{padding:11px;border:1px solid #b8c5bd;border-radius:9px;width:100%;margin:4px 0 10px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{background:#e7f1e9;color:#1c573a;border-radius:30px;padding:7px 12px;font-weight:bold}
+.progress{height:9px;background:#e4e9e5;border-radius:20px;overflow:hidden;margin:14px 0}.bar{height:100%;background:#27815b;width:0}
+.question{font-size:clamp(23px,3vw,34px);text-align:center;line-height:1.2;margin:25px 0}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answer{background:#eef2ef;color:#1b2b23;border:2px solid #d5ded8;text-align:left;min-height:76px;font-size:clamp(16px,2vw,21px);display:flex;align-items:center;gap:12px}
+.answer .letter{background:var(--green);color:white;border-radius:8px;padding:8px 12px}
+.answer.selected{border-color:#3478b9;background:#dceafa}.answer.correct{border-color:#27815b;background:#d7f2df}.answer.wrong{border-color:#b83b36;background:#f8dada}
+.score-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #e6ebe7}
+.score-row strong{flex:1}.score{font-size:23px;font-weight:bold;min-width:55px;text-align:right}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}
+#feedback{padding:13px;border-radius:10px;background:#eaf4ec;margin-top:14px;font-weight:bold}
+footer{color:#dce8df;text-align:center;font-size:13px;padding:14px}
+@media(max-width:600px){.answers{grid-template-columns:1fr}.panel{padding:15px}.question{margin:18px 0}}
+</style></head>
+<body>
+<header><h1>🎄 CERVELLONE DI NATALE 2026 🎄</h1><p>La sfida delle squadre · 4 manche · 40 domande</p></header>
+<main>
+<section id="setup" class="panel">
+<h2>Prepariamo la gara!</h2><p>Inserisci i nomi delle squadre (da 2 a 4).</p>
+<div class="teamgrid" id="teamInputs"></div>
+<button class="gold" onclick="startGame()">INIZIA LA GARA ▶</button>
+</section>
+<section id="game" class="panel hidden">
+<div class="topline"><span class="pill" id="category"></span><strong id="counter"></strong></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<h2 class="question" id="question"></h2>
+<div class="answers" id="answers"></div>
+<div id="feedback" class="hidden"></div>
+<div class="actions">
+<button id="reveal" class="gold" onclick="revealAnswer()" disabled>MOSTRA LA RISPOSTA</button>
+<button id="next" onclick="nextQuestion()" disabled>PROSSIMA DOMANDA →</button>
+</div>
+<hr style="border:0;border-top:1px solid #e1e8e2;margin:22px 0">
+<h2>🏆 Tabellone punteggi</h2><div id="scores"></div>
+<p style="font-size:13px;color:#52645a">Dopo aver mostrato la soluzione, assegna 10 punti alle squadre che hanno risposto correttamente.</p>
+</section>
+<section id="end" class="panel hidden">
+<h2 style="text-align:center">🏆 PODIO FINALE 🏆</h2><div id="podium"></div>
+<div class="actions"><button onclick="location.reload()">NUOVA PARTITA</button><button class="secondary" onclick="window.print()">STAMPA CLASSIFICA</button></div>
+</section>
+</main><footer>Il timer da 15 secondi è gestito dal conduttore. Punteggi assegnati manualmente.</footer>
+<script>
+const Q = [
+["Meme e TikTok","Cosa significa POV in un video?",["Prova ogni volta","Punto di vista","Posta un video","Personaggio originale"],1],
+["Meme e TikTok","Sui social, cosa si intende spesso con NPC?",["Una persona che si comporta in modo automatico","Un nuovo videogioco","Un cantante famoso","Un filtro fotografico"],0],
+["Meme e TikTok","Che cosa significa fare un trend?",["Cancellare un profilo","Seguire una moda diffusa sui social","Bloccare un utente","Cambiare telefono"],1],
+["Meme e TikTok","A cosa serve un hashtag (#) in un post?",["A spegnere i commenti","A trovare contenuti sullo stesso argomento","A modificare una foto","A inviare un messaggio privato"],1],
+["Meme e TikTok","Quando un video diventa virale significa che…",["È stato cancellato","È diventato molto popolare e condiviso","È troppo lungo","Ha poche visualizzazioni"],1],
+["Meme e TikTok","Che cos'è un meme?",["Un contenuto ironico condiviso online","Un tipo di computer","Un'app per studiare","Un messaggio segreto"],0],
+["Meme e TikTok","Che cosa vuol dire 'cringe'?",["Molto elegante","Imbarazzante o che mette a disagio","Velocissimo","Divertente per forza"],1],
+["Meme e TikTok","Se qualcuno scrive 'POV: sei arrivato tardi a scuola', cosa sta facendo?",["Descrive una situazione dal tuo punto di vista","Dà un voto","Pubblica una notizia sportiva","Fa una telefonata"],0],
+["Meme e TikTok","Che cosa indica un 'like'?",["Una segnalazione","Un apprezzamento","Un messaggio vocale","Un blocco"],1],
+["Meme e TikTok","Qual è il formato più tipico dei video TikTok?",["Video brevi in verticale","Film di tre ore","Solo fotografie stampate","Documenti PDF"],0],
+["Musica e tormentoni","Qual è il vero nome di Sfera Ebbasta?",["Gionata Boschetti","Lorenzo Cherubini","Fabio Rizzo","Federico Leonardo Lucia"],0],
+["Musica e tormentoni","I Pinguini Tattici Nucleari sono…",["Una squadra sportiva","Un gruppo musicale","Un videogioco","Una serie TV"],1],
+["Musica e tormentoni","Il pianoforte ha…",["Solo tasti bianchi","Tasti bianchi e neri","Solo corde","Sei corde"],1],
+["Musica e tormentoni","La trap è…",["Un genere musicale","Uno sport","Uno strumento","Un ballo classico"],0],
+["Musica e tormentoni","In una canzone, il ritornello è di solito…",["La parte principale che si ripete","Il silenzio iniziale","Il nome del cantante","La copertina"],0],
+["Musica e tormentoni","Quale di questi strumenti ha normalmente sei corde?",["Flauto","Chitarra","Pianoforte","Batteria"],1],
+["Musica e tormentoni","Come si chiama la persona che dirige un'orchestra?",["Arbitro","Direttore d'orchestra","DJ","Presentatore"],1],
+["Musica e tormentoni","Quale di questi è un cantante italiano?",["Mahmood","Drake","Ed Sheeran","The Weeknd"],0],
+["Musica e tormentoni","Che cosa significa duetto?",["Una canzone cantata da due artisti","Una canzone senza voce","Un concerto per cento persone","Un assolo di batteria"],0],
+["Musica e tormentoni","Quale strumento si suona usando i tasti?",["Violino","Pianoforte","Tamburo","Tromba"],1],
+["Gaming","Che cosa fa un Creeper in Minecraft quando si avvicina al giocatore?",["Esplode","Regala diamanti","Costruisce una casa","Diventa invisibile"],0],
+["Gaming","Come si chiama il mezzo che porta i giocatori sull'isola in Fortnite?",["Battle Bus","Mega Treno","Sky Taxi","Victory Car"],0],
+["Gaming","Che cosa mangia Pac-Man nel labirinto?",["Palline e frutti","Panini","Monete d'oro","Pozioni"],0],
+["Gaming","Che cosa succede quando in Mario Kart colpisci una buccia di banana?",["Il kart scivola","Il kart vola","Il gioco finisce","Il personaggio cambia"],0],
+["Gaming","Di che colore è Pikachu?",["Rosso","Giallo","Blu","Verde"],1],
+["Gaming","Su Roblox i giocatori possono…",["Giocare a tante esperienze diverse","Solo guardare film","Solo scrivere temi","Solo ascoltare musica"],0],
+["Gaming","EA Sports FC è un videogioco dedicato soprattutto a quale sport?",["Basket","Calcio","Tennis","Formula 1"],1],
+["Gaming","Sonic è famoso perché è…",["Un riccio blu velocissimo","Un idraulico baffuto","Un drago verde","Un dinosauro viola"],0],
+["Gaming","A cosa serve una torcia in Minecraft?",["A illuminare le grotte","A volare","A cucinare diamanti","A domare i Creeper"],0],
+["Gaming","Per che cosa è famoso soprattutto Minecraft?",["Costruire con blocchi","Guidare automobili vere","Giocare a tennis","Cantare al karaoke"],0],
+["Calcio e sport","Quanti punti vale un tiro libero nel basket?",["1","2","3","4"],0],
+["Calcio e sport","Chi ha vinto i Mondiali di calcio maschili del 2022?",["Francia","Brasile","Argentina","Germania"],2],
+["Calcio e sport","Nel tennis, come si chiama il colpo che dà inizio al punto?",["Smash","Servizio","Lob","Volée"],1],
+["Calcio e sport","Usain Bolt è famoso per i record in quali gare?",["100 e 200 metri","Maratona e 10 km","Salto in alto","Nuoto"],0],
+["Calcio e sport","Il Tour de France è una competizione di…",["Ciclismo","Automobilismo","Sci","Atletica"],0],
+["Calcio e sport","In quale sport si usano bastone e disco (puck)?",["Hockey","Pallavolo","Rugby","Tennis"],0],
+["Calcio e sport","Quanti giocatori per squadra sono in campo nella pallavolo?",["5","6","7","11"],1],
+["Calcio e sport","Quanti giocatori di una squadra di calcio sono in campo all'inizio della partita?",["9","10","11","12"],2],
+["Calcio e sport","In quale sport si disputa il Giro d'Italia?",["Ciclismo","Nuoto","Basket","Golf"],0],
+["Calcio e sport","Quale cartellino indica l'espulsione nel calcio?",["Verde","Giallo","Rosso","Blu"],2]
+];
+let teams=[],scores=[],idx=0,chosen=null,revealed=false,awarded=[];
+const colors=["#b83b36","#2865a8","#27815b","#b58a22"];
+function setup(){document.getElementById("teamInputs").innerHTML=Array.from({length:4},(_,i)=>`<label>Squadra ${i+1}<input id="t${i}" value="${["Squadra Rossa","Squadra Blu","Squadra Verde","Squadra Gialla"][i]}" /></label>`).join("")}
+function startGame(){teams=[0,1,2,3].map(i=>document.getElementById("t"+i).value.trim()).filter(Boolean);if(teams.length<2){alert("Inserisci almeno due squadre.");return}scores=teams.map(()=>0);document.getElementById("setup").classList.add("hidden");document.getElementById("game").classList.remove("hidden");render()}
+function render(){let q=Q[idx];chosen=null;revealed=false;awarded=[];document.getElementById("category").textContent=q[0];document.getElementById("counter").textContent=`DOMANDA ${idx+1} / 40`;document.getElementById("bar").style.width=((idx+1)/40*100)+"%";document.getElementById("question").textContent=q[1];document.getElementById("answers").innerHTML=q[2].map((a,i)=>`<button class="answer" onclick="choose(${i})"><span class="letter">${"ABCD"[i]}</span><span>${a}</span></button>`).join("");document.getElementById("feedback").classList.add("hidden");document.getElementById("reveal").disabled=true;document.getElementById("next").disabled=true;renderScores()}
+function choose(i){if(revealed)return;chosen=i;document.querySelectorAll(".answer").forEach((b,j)=>b.classList.toggle("selected",j===i));document.getElementById("reveal").disabled=false}
+function revealAnswer(){if(chosen===null)return;revealed=true;let q=Q[idx];document.querySelectorAll(".answer").forEach((b,j)=>{if(j===q[3])b.classList.add("correct");else if(j===chosen)b.classList.add("wrong")});let f=document.getElementById("feedback");f.textContent="Risposta corretta: "+ "ABCD"[q[3]]+" – "+q[2][q[3]];f.classList.remove("hidden");document.getElementById("next").disabled=false;renderScores()}
+function renderScores(){document.getElementById("scores").innerHTML=teams.map((t,i)=>`<div class="score-row"><strong><span style="color:${colors[i]}">●</span> ${t}</strong><span class="score">${scores[i]}</span><span>pt</span><button ${!revealed||awarded.includes(i)?"disabled":""} onclick="addPoint(${i})">+10</button></div>`).join("")}
+function addPoint(i){if(!revealed||awarded.includes(i))return;scores[i]+=10;awarded.push(i);renderScores()}
+function nextQuestion(){if(idx===39){finish();return}idx++;render()}
+function finish(){document.getElementById("game").classList.add("hidden");document.getElementById("end").classList.remove("hidden");let order=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);document.getElementById("podium").innerHTML=order.map((x,pos)=>`<div class="score-row"><strong>${["🥇","🥈","🥉","🎖️"][pos]} ${teams[x.i]}</strong><span class="score">${x.s}</span><span>pt</span></div>`).join("")}
+setup();
+</script></body></html>
